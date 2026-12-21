@@ -90,6 +90,11 @@ namespace tilecon
         {
             UpdateOutputLabel(tileset);
             btnConvert.Text = Vocab.GetText("wait");
+
+            // Forget the previous result, otherwise a failed conversion keeps showing
+            // (and saving) the tileset converted before
+            ClearOutput();
+
             try
             {
                 TilesetConverterBase con = TilesetConverterFactory.Create(tileset, mode, IgnoreAlpha);
@@ -164,6 +169,16 @@ namespace tilecon
         /// <param name="e">The event</param>
         protected virtual void OnIgnoreAlphaCheckedChanged(EventArgs e)
             => IgnoreAlphaCheckedChanged?.Invoke(this, e);
+
+        private void ClearOutput()
+        {
+            convertedBitmaps = new Bitmap[0];
+            bmpCurrentIndex = 0;
+            outputPictureBox.Image = null;
+            btnNextImg.Enabled = btnPreviusImg.Enabled = false;
+            btnTransparency.Enabled = false;
+            labelMVPagesNumber.Text = "0/0";
+        }
 
         private void Enable()
         {
