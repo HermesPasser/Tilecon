@@ -3,6 +3,8 @@ using System.Drawing;
 using System.Windows.Forms;
 using System.Collections.Generic;
 using tilecon.Core;
+using tilecon.Core.Drawing;
+using tilecon.Core.Imaging;
 
 namespace tilecon.Tileset.Editor
 {
@@ -56,17 +58,17 @@ namespace tilecon.Tileset.Editor
             int height = tileset.SizeHeight();
             int spriteSize = tileset.TileSize();
 
-            Bitmap bmp = new Bitmap(width, height);
+            IImage bmp = DrawingBackend.Instance.Create(width, height);
 
             for (int y = 0, i = 0; y < height; y += spriteSize)
             {
                 for (int x = 0; x < width; i++, x += spriteSize)
                 {
                     if (bmps[i] != null)
-                        bmp = Paste(bmp, bmps[i], x, y, spriteSize, spriteSize);
+                        bmp = Paste(bmp, bmps[i].ToImage(), x, y, spriteSize, spriteSize);
                 }
             }
-            return bmp;
+            return bmp.ToBitmap();
         }
 
         /// <summary>Implementation of the abstract method SetUpGrid.</summary>

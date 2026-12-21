@@ -3,6 +3,8 @@ using System.Drawing;
 using System.IO;
 using tilecon.Core.Converter;
 using tilecon.Tileset.Editor;
+using tilecon.Core.Drawing;
+using tilecon.Core.Imaging;
 
 namespace tilecon.Tileset.Tests
 {
@@ -25,6 +27,11 @@ namespace tilecon.Tileset.Tests
             Assembly myAssembly = Assembly.GetExecutingAssembly();
             stream = myAssembly.GetManifestResourceStream(imageName);
             return new Bitmap(stream);
+        }
+
+        protected IImage ImageFromResourceStream(string imageName)
+        {
+            return BitmapFromResourceStream(imageName).ToImage();
         }
     }
 }

@@ -17,6 +17,8 @@
     <Otherwise />
   </Choose>
   <ItemGroup>
+    <ProjectReference Include="..\Lib\Lib.csproj" />
+    <ProjectReference Include="..\Lib.Drawing\Lib.Drawing.csproj" />
     <ProjectReference Include="..\Project\Tileset Converter MV.csproj" />
   </ItemGroup>
   <ItemGroup>

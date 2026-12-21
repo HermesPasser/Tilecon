@@ -2,6 +2,7 @@
 using System.Drawing;
 using tilecon.Tileset.Tests;
 using tilecon.Core;
+using tilecon.Core.Drawing;
 
 namespace tilecon.Tileset.Editor.Tests
 {
@@ -22,7 +23,7 @@ namespace tilecon.Tileset.Editor.Tests
                 editorOutput.SetGridImage(i, editorInput.selectedImage);
             }
             editorOutput.SetGridImage(-1, editorInput.selectedImage);
-            return ImageEditor.IsEqual(imgOut, editorOutput.TilesToTileset());
+            return ImageEditor.IsEqual(imgOut.ToImage(), editorOutput.TilesToTileset().ToImage());
         }
 
         #region Custom

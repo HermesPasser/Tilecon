@@ -1,4 +1,4 @@
-﻿using System.Drawing;
+﻿using tilecon.Core.Imaging;
 using static tilecon.Core.ImageEditor;
 
 namespace tilecon.Core.Converter
@@ -12,10 +12,10 @@ namespace tilecon.Core.Converter
         /// <param name="ignoreAlpha">Flag to ignore empty sprites.</param>
         public TilesetConverterVerticalRM2K3(ITileset inputTilesetImpl, SpriteMode mode, bool ignoreAlpha) : base(inputTilesetImpl, mode, ignoreAlpha) { }
 
-        private Bitmap PasteAnimatedObjectInMV(Bitmap bmp)
+        private IImage PasteAnimatedObjectInMV(IImage bmp)
         {
-            Bitmap[] bmps = GetAnimatedObj(bmp);
-            Bitmap fbmp = new Bitmap(48, 64);
+            IImage[] bmps = GetAnimatedObj(bmp);
+            IImage fbmp = bmp.CreateBlank(48, 64);
             short r2kSize = Tileset.R2k_2k3_AB.Size;
 
             fbmp = Paste(fbmp, bmps[0], 0, 0, r2kSize, r2kSize);
@@ -39,9 +39,9 @@ namespace tilecon.Core.Converter
             return fbmp;
         }
         
-        private Bitmap[] GetAnimatedObj(Bitmap bmp)
+        private IImage[] GetAnimatedObj(IImage bmp)
         {
-            Bitmap[] bmps = new Bitmap[12];
+            IImage[] bmps = new IImage[12];
             short r2kSize = Tileset.R2k_2k3_AB.Size;
 
             bmps[0] = Crop(bmp, 48, 64, r2kSize, r2kSize);
@@ -62,12 +62,11 @@ namespace tilecon.Core.Converter
             return bmps;
         }
 
-        private Bitmap PasteAutotileInMV(Bitmap bmp)
+        private IImage PasteAutotileInMV(IImage bmp)
         {
-            Bitmap[] sprites = SetMVAutotile(bmp);
-            Bitmap img = new Bitmap(Tileset.MV_A12.Width, Tileset.MV_A12.Height);
-            Rectangle rect = new Rectangle(0, 0, sprites[0].Width, sprites[0].Height);
-            Graphics graphics = Graphics.FromImage(img);
+            IImage[] sprites = SetMVAutotile(bmp);
+            IImage img = bmp.CreateBlank(Tileset.MV_A12.Width, Tileset.MV_A12.Height);
+            int spriteWidth = sprites[0].Width, spriteHeight = sprites[0].Height;
 
             for (int x = 0, i = 0; x < img.Height; x += 96)
             {
@@ -76,25 +75,24 @@ namespace tilecon.Core.Converter
                     if (i >= sprites.Length || sprites[i] == null)
                         break;
 
-                    graphics.DrawImage(sprites[i], x, y, rect, GraphicsUnit.Pixel);
+                    img.Paste(sprites[i], x, y, spriteWidth, spriteHeight);
                     i++;
                 }
             }
-            graphics.Dispose();
             return img;
         }
          
-        private Bitmap[] SetMVAutotile(Bitmap bmp)
+        private IImage[] SetMVAutotile(IImage bmp)
         {    
-            Bitmap[] autotiles = GetAutotiles(bmp);
-            List<Bitmap> sprites = new List<Bitmap>();
+            IImage[] autotiles = GetAutotiles(bmp);
+            List<IImage> sprites = new List<IImage>();
 
             for (int i = 0; i < autotiles.Length; i++)
             {
-                Bitmap temp = new Bitmap(96, 144);
-                Bitmap singleTileBmp = Stretch(Crop(autotiles[i], 0, 0, 16, 16), Tileset.MV_A12.Size);
-                Bitmap cornerTileBpm = Stretch(Crop(autotiles[i], 32, 0, 16, 16), Tileset.MV_A12.Size);
-                Bitmap edgesAndFillerTilesBmp = Stretch(Crop(autotiles[i], 0, 16, 48, 48), 96);
+                IImage temp = bmp.CreateBlank(96, 144);
+                IImage singleTileBmp = Stretch(Crop(autotiles[i], 0, 0, 16, 16), Tileset.MV_A12.Size);
+                IImage cornerTileBpm = Stretch(Crop(autotiles[i], 32, 0, 16, 16), Tileset.MV_A12.Size);
+                IImage edgesAndFillerTilesBmp = Stretch(Crop(autotiles[i], 0, 16, 48, 48), 96);
                 temp = Paste(temp, singleTileBmp, 0, 0, Tileset.MV_A12.Size, Tileset.MV_A12.Size);
                 temp = Paste(temp, cornerTileBpm, 48, 0, Tileset.MV_A12.Size, Tileset.MV_A12.Size);
                 temp = Paste(temp, edgesAndFillerTilesBmp, 0, 48, 96, 96);
@@ -104,14 +102,14 @@ namespace tilecon.Core.Converter
         }
 
         /// <summary>
-        /// Takes a whole RPG Maker 2000 or RPG Maker 2003 Chipset and extracts all the 12 autotile Areas into an Bitmap Array.
+        /// Takes a whole RPG Maker 2000 or RPG Maker 2003 Chipset and extracts all the 12 autotile Areas into an IImage Array.
         /// </summary>
-        /// <param name="bmp">The RPG Maker 2000 or 2003 Chipset Bitmap</param>
+        /// <param name="bmp">The RPG Maker 2000 or 2003 Chipset IImage</param>
         /// <returns>An array with all 12 autotile area bitmaps</returns>
-        private Bitmap[] GetAutotiles(Bitmap bmp)
+        private IImage[] GetAutotiles(IImage bmp)
         {
-            Bitmap[] bmps = new Bitmap[12];
-            Bitmap temp = Crop(bmp, 0, 0, 192, Tileset.R2k_2k3_AB.Height);
+            IImage[] bmps = new IImage[12];
+            IImage temp = Crop(bmp, 0, 0, 192, Tileset.R2k_2k3_AB.Height);
 
             bmps[0] = Crop(temp, 0, 128, 48, 64);
             bmps[1] = Crop(temp, 48, 128, 48, 64);
@@ -128,39 +126,39 @@ namespace tilecon.Core.Converter
             return bmps;
         }
 
-        private Bitmap GetTilesetAB(Bitmap bmp)
+        private IImage GetTilesetAB(IImage bmp)
         {
-            Bitmap temp = new Bitmap(96, 768);
-            Bitmap bmp1 = GetTilesetA(bmp);
-            Bitmap bmp2 = GetTilesetB(bmp);
+            IImage temp = bmp.CreateBlank(96, 768);
+            IImage bmp1 = GetTilesetA(bmp);
+            IImage bmp2 = GetTilesetB(bmp);
 
             temp = Paste(temp, bmp1, 0, 0, bmp1.Width, bmp1.Height);
             temp = Paste(temp, bmp2, 0, bmp1.Height, bmp1.Width, bmp1.Height);
             return temp;
         }
 
-        private Bitmap GetTilesetA(Bitmap bmp)
+        private IImage GetTilesetA(IImage bmp)
         {
-            Bitmap temp = Crop(bmp, 192, 0, 288, Tileset.R2k_2k3_AB.Height);
-            Bitmap bmp1 = Crop(temp, 0, 0, 96, Tileset.R2k_2k3_AB.Height / 2);
-            Bitmap bmp2 = Crop(temp, 0, Tileset.R2k_2k3_AB.Height / 2, 96, Tileset.R2k_2k3_AB.Height / 2);
-            Bitmap bmp3 = Crop(temp, 96, 0, 96, Tileset.R2k_2k3_AB.Height / 2);
+            IImage temp = Crop(bmp, 192, 0, 288, Tileset.R2k_2k3_AB.Height);
+            IImage bmp1 = Crop(temp, 0, 0, 96, Tileset.R2k_2k3_AB.Height / 2);
+            IImage bmp2 = Crop(temp, 0, Tileset.R2k_2k3_AB.Height / 2, 96, Tileset.R2k_2k3_AB.Height / 2);
+            IImage bmp3 = Crop(temp, 96, 0, 96, Tileset.R2k_2k3_AB.Height / 2);
 
-            temp = new Bitmap(96, 384);
+            temp = bmp.CreateBlank(96, 384);
             temp = Paste(temp, bmp1, 0, 0, 192, 197);
             temp = Paste(temp, bmp2, 0, Tileset.R2k_2k3_AB.Height / 2, 191, 197);
             temp = Paste(temp, bmp3, 0, Tileset.R2k_2k3_AB.Height, 191, 197);
             return temp;
         }
 
-        private Bitmap GetTilesetB(Bitmap bmp)
+        private IImage GetTilesetB(IImage bmp)
         {
-            Bitmap temp = Crop(bmp, 288, 00, 192, Tileset.R2k_2k3_AB.Height);
-            Bitmap bmp1 = Crop(temp, 00, Tileset.R2k_2k3_AB.Height / 2, 96, Tileset.R2k_2k3_AB.Height / 2);
-            Bitmap bmp2 = Crop(temp, 96, 00, 96, Tileset.R2k_2k3_AB.Height / 2);
-            Bitmap bmp3 = Crop(temp, 96, Tileset.R2k_2k3_AB.Height / 2, 96, Tileset.R2k_2k3_AB.Height / 2);
+            IImage temp = Crop(bmp, 288, 00, 192, Tileset.R2k_2k3_AB.Height);
+            IImage bmp1 = Crop(temp, 00, Tileset.R2k_2k3_AB.Height / 2, 96, Tileset.R2k_2k3_AB.Height / 2);
+            IImage bmp2 = Crop(temp, 96, 00, 96, Tileset.R2k_2k3_AB.Height / 2);
+            IImage bmp3 = Crop(temp, 96, Tileset.R2k_2k3_AB.Height / 2, 96, Tileset.R2k_2k3_AB.Height / 2);
 
-            temp = new Bitmap(96, 384);
+            temp = bmp.CreateBlank(96, 384);
             temp = Paste(temp, bmp1, 0, 0, 192, 197);
             temp = Paste(temp, bmp2, 0, Tileset.R2k_2k3_AB.Height / 2, 191, 197);
             temp = Paste(temp, bmp3, 0, Tileset.R2k_2k3_AB.Height, 191, 197);
@@ -170,43 +168,43 @@ namespace tilecon.Core.Converter
         /// <summary>Converter the image to MV tileset.</summary>
         /// <param name="img">Image to be converted</param>
         /// <returns>An array of bitmaps converteds to MV tileset.</returns>
-        public override Bitmap[] ConvertToMV(Image img)
+        public override IImage[] ConvertToMV(IImage img)
         {
             if (!IsConvertible(img)) 
-                return new Bitmap[0];
+                return new IImage[0];
 
-            List<Bitmap> images = new List<Bitmap>();
+            List<IImage> images = new List<IImage>();
 
             string name = inputTileset.TilesetName();
             if (name == Tileset.R2k_2k3_Auto.Name)
             {
-                images.Add(PasteAutotileInMV(img as Bitmap));
+                images.Add(PasteAutotileInMV(img));
                 return images.ToArray();
             }
             else if (name == Tileset.R2k_2k3_AnimObj.Name)
             {
-                images.Add(PasteAnimatedObjectInMV(img as Bitmap));
+                images.Add(PasteAnimatedObjectInMV(img));
                 return images.ToArray();
             }
             else if (name == Tileset.R2k_2k3_AB.Name)
             {
-                img = GetTilesetAB(img as Bitmap);
+                img = GetTilesetAB(img);
             }
             else if (name == Tileset.R2k_2k3_A.Name)
             {
-                img = GetTilesetA(img as Bitmap);
+                img = GetTilesetA(img);
             }
             else if (name == Tileset.R2k_2k3_B.Name)
             {
-                img = GetTilesetB(img as Bitmap);
+                img = GetTilesetB(img);
             }
 
-            List<Bitmap> sprites = GetSprites(img);
+            List<IImage> sprites = GetSprites(img);
             int i = 0;
 
             while (i < sprites.Count)
             {
-                Bitmap tempBmp = GetOutputBitmap();
+                IImage tempBmp = GetOutputImage(img);
                 i = PasteEachSpriteHorizontal(tempBmp, sprites, 0, 0, tempBmp.Height, tempBmp.Width / 3, i);
                 i = PasteEachSpriteHorizontal(tempBmp, sprites, 0, tempBmp.Width / 2, tempBmp.Height, tempBmp.Width - 100, i); 
                 images.Add(tempBmp);

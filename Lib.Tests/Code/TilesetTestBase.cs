@@ -1,5 +1,6 @@
 ﻿using System.Reflection;
-using System.Drawing;
+using tilecon.Core.Drawing;
+using tilecon.Core.Imaging;
 using System.IO;
 using tilecon.Core.Converter;
 
@@ -17,11 +18,11 @@ namespace tilecon.Tileset.Tests
                 stream.Close();
         }
 
-        protected Bitmap BitmapFromResourceStream(string imageName)
+        protected IImage ImageFromResourceStream(string imageName)
         {
             Assembly myAssembly = Assembly.GetExecutingAssembly();
             stream = myAssembly.GetManifestResourceStream(imageName);
-            return new Bitmap(stream);
+            return DrawingBackend.Instance.Load(stream);
         }
     }
 }

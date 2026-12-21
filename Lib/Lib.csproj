@@ -7,15 +7,4 @@
     <RootNamespace>tilecon.Core</RootNamespace>
   </PropertyGroup>
 
-  <ItemGroup>
-    <PackageReference Include="System.Drawing.Common" Version="11.0.1" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <!-- This is Windows-only -->
-    <AssemblyAttribute Include="System.Runtime.Versioning.SupportedOSPlatformAttribute">
-      <_Parameter1>windows</_Parameter1>
-    </AssemblyAttribute>
-  </ItemGroup>
-
 </Project>

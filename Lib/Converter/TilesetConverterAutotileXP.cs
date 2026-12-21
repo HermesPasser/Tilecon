@@ -1,4 +1,4 @@
-﻿using System.Drawing;
+﻿using tilecon.Core.Imaging;
 using static tilecon.Core.ImageEditor;
 
 namespace tilecon.Core.Converter
@@ -15,7 +15,7 @@ namespace tilecon.Core.Converter
         /// <summary>if the image is convertible to MV tileset.</summary>
         /// <param name="img">Image to be checked.</param>
         /// <returns>Return true if the image is convertible and false if not.</returns>
-        public override bool IsConvertible(Image img)
+        public override bool IsConvertible(IImage img)
         {
             if (img.Width == Tileset.XP_Auto.Width || img.Height == Tileset.XP_Auto.Height)
                 return true;
@@ -24,17 +24,17 @@ namespace tilecon.Core.Converter
             return false;
         }
 
-        private Bitmap GetMVAutotile(Bitmap bmp)
+        private IImage GetMVAutotile(IImage bmp)
         {
-            Bitmap temp = new Bitmap(Tileset.MV_A12.Size, Tileset.MV_A12.Size);
-            Bitmap mv = new Bitmap(96, 144);
-            Bitmap xp1 = Crop(bmp, 00, 00, Tileset.XP_Tile.Size, Tileset.XP_Tile.Size);
-            Bitmap xp2 = Crop(bmp, 64, 00, Tileset.XP_Tile.Size / 2, Tileset.XP_Tile.Size / 2);
-            Bitmap xp3 = Crop(bmp, 80, 00, Tileset.XP_Tile.Size / 2, Tileset.XP_Tile.Size / 2);
-            Bitmap xp4 = Crop(bmp, 64, 16, Tileset.XP_Tile.Size / 2, Tileset.XP_Tile.Size / 2);
-            Bitmap xp5 = Crop(bmp, 80, 16, Tileset.XP_Tile.Size / 2, Tileset.XP_Tile.Size / 2);
-            Bitmap xp6 = Crop(bmp, 0, 32, 96, 96);
-            Bitmap xp7 = Crop(bmp, 26, 56, Tileset.MV_A12.Size, Tileset.MV_A12.Size);
+            IImage temp = bmp.CreateBlank(Tileset.MV_A12.Size, Tileset.MV_A12.Size);
+            IImage mv = bmp.CreateBlank(96, 144);
+            IImage xp1 = Crop(bmp, 00, 00, Tileset.XP_Tile.Size, Tileset.XP_Tile.Size);
+            IImage xp2 = Crop(bmp, 64, 00, Tileset.XP_Tile.Size / 2, Tileset.XP_Tile.Size / 2);
+            IImage xp3 = Crop(bmp, 80, 00, Tileset.XP_Tile.Size / 2, Tileset.XP_Tile.Size / 2);
+            IImage xp4 = Crop(bmp, 64, 16, Tileset.XP_Tile.Size / 2, Tileset.XP_Tile.Size / 2);
+            IImage xp5 = Crop(bmp, 80, 16, Tileset.XP_Tile.Size / 2, Tileset.XP_Tile.Size / 2);
+            IImage xp6 = Crop(bmp, 0, 32, 96, 96);
+            IImage xp7 = Crop(bmp, 26, 56, Tileset.MV_A12.Size, Tileset.MV_A12.Size);
 
             mv = Paste(mv, xp1, 8, 8, Tileset.XP_Tile.Size, Tileset.XP_Tile.Size);
             temp = Paste(temp, xp2, 00, 00, Tileset.XP_Tile.Size / 2, Tileset.XP_Tile.Size / 2);
@@ -47,20 +47,20 @@ namespace tilecon.Core.Converter
             return mv;
         }
         
-        private Bitmap GetMVTileset(Bitmap bmp)
+        private IImage GetMVTileset(IImage bmp)
         {
-            Bitmap mv = new Bitmap(Tileset.MV_A12.Width, Tileset.MV_A12.Height);
+            IImage mv = bmp.CreateBlank(Tileset.MV_A12.Width, Tileset.MV_A12.Height);
 
             if (bmp.Width == Tileset.XP_Auto.Width)
             {
-                Bitmap b = GetMVAutotile(bmp);
+                IImage b = GetMVAutotile(bmp);
                 mv = Paste(mv, b, 288, 0, 96, 144);
             }
             else
             {
-                Bitmap b1 = Crop(bmp, 00, 00, 96, 128);
-                Bitmap b2 = Crop(bmp, 96, 00, 96, 128);
-                Bitmap b3 = Crop(bmp, 192, 00, 96, 128);
+                IImage b1 = Crop(bmp, 00, 00, 96, 128);
+                IImage b2 = Crop(bmp, 96, 00, 96, 128);
+                IImage b3 = Crop(bmp, 192, 00, 96, 128);
 
                 mv = Paste(mv, GetMVAutotile(b1), 0, 0, 96, 144);
                 mv = Paste(mv, GetMVAutotile(b2), 96, 0, 96, 144);
@@ -79,12 +79,12 @@ namespace tilecon.Core.Converter
         /// <summary>Converter the image to MV tileset.</summary>
         /// <param name="img">Image to be converted</param>
         /// <returns>An array of bitmaps converteds to MV tileset.</returns>
-        public override Bitmap[] ConvertToMV(Image img)
+        public override IImage[] ConvertToMV(IImage img)
         {
             if (!IsConvertible(img)) 
-                return new Bitmap[0];
+                return new IImage[0];
             
-            return new Bitmap[1] { GetMVTileset(img as Bitmap) };
+            return new IImage[1] { GetMVTileset(img) };
         }
     }
 }

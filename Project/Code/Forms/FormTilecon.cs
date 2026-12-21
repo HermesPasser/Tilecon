@@ -6,6 +6,7 @@ using System.Windows.Forms;
 using System.Text.RegularExpressions;
 using tilecon.Core.Converter;
 using tilecon.Core;
+using tilecon.Core.Drawing;
 
 namespace tilecon
 {
@@ -142,7 +143,7 @@ namespace tilecon
                     tile = Core.Tileset.WithCustomSize(tile, byte.Parse(textCustomSize.Text));
 
                     TilesetConverterVertical tilecon = new TilesetConverterCustom(tile, SpriteMode.ALIGN_TOP_LEFT, false);
-                    tilecon.SaveEachSubimage(Image.FromFile(filepath), saveFileDialog1.FileName);
+                    tilecon.SaveEachSubimage(DrawingBackend.Instance.Load(filepath), saveFileDialog1.FileName);
 
                     MessageBox.Show(Vocab.GetText("done"), "Tilecon");
                 }

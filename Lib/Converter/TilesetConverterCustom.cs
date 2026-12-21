@@ -1,4 +1,4 @@
-﻿using System.Drawing;
+﻿using tilecon.Core.Imaging;
 
 namespace tilecon.Core.Converter
 {
@@ -18,7 +18,7 @@ namespace tilecon.Core.Converter
         /// <summary>if the image is convertible to MV tileset.</summary>
         /// <param name="img">Image to be checked.</param>
         /// <returns>Return true if the image is convertible and false if not.</returns>
-        public override bool IsConvertible(Image img)
+        public override bool IsConvertible(IImage img)
         {
             if (inputTileset.TileSize() <= 0)
                 throw new SizeException("sizeIsZeroErrorMsg");

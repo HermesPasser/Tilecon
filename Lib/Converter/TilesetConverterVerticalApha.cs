@@ -1,4 +1,4 @@
-﻿using System.Drawing;
+﻿using tilecon.Core.Imaging;
 
 namespace tilecon.Core.Converter
 {
@@ -11,15 +11,15 @@ namespace tilecon.Core.Converter
         /// <summary>Converter the image to MV tileset.</summary>
         /// <param name="img">Image to be converted</param>
         /// <returns>An array of bitmaps converteds to MV tileset.</returns>
-        public override Bitmap[] ConvertToMV(Image img)
+        public override IImage[] ConvertToMV(IImage img)
         {
             if (!IsConvertible(img)) 
-                return new Bitmap[0];
+                return new IImage[0];
 
-            Bitmap[] images = new Bitmap[1];
-            List<Bitmap> sprites = GetSprites(img);
+            IImage[] images = new IImage[1];
+            List<IImage> sprites = GetSprites(img);
 
-            images[0] = GetOutputBitmap(); 
+            images[0] = GetOutputImage(img); 
             PasteEachSpriteHorizontal(images[0], sprites, 0, 0, images[0].Height, images[0].Width / 4, 0);
           
             return images;

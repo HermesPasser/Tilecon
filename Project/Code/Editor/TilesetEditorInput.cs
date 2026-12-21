@@ -3,6 +3,7 @@ using System.Drawing;
 using System.Windows.Forms;
 using tilecon.Core.Converter;
 using tilecon.Core;
+using tilecon.Core.Drawing;
 
 namespace tilecon.Tileset.Editor
 {
@@ -66,7 +67,7 @@ namespace tilecon.Tileset.Editor
                 return;
 
             TilesetConverterBase con = TilesetConverterFactory.Create(tileset, mode, false);
-            selectedImage = con.SetModeInSprite(selectedImage, Core.Tileset.MV_A12.Size); // must not be mv sprite size, add param to set this
+            selectedImage = con.SetModeInSprite(ToImage(selectedImage), Core.Tileset.MV_A12.Size).ToBitmap(); // must not be mv sprite size, add param to set this
             if (preview != null) preview.Image = selectedImage;
         }
 
@@ -83,7 +84,7 @@ namespace tilecon.Tileset.Editor
             if (spriteSize <= 0)
                 throw new ConvertException(Vocab.GetText("sizeIsZeroErrorMsg"));
 
-            Bitmap[] tiles = SplitImageInSprites(tilesetImage, tileset.TileSize());
+            Bitmap[] tiles = Array.ConvertAll(SplitImageInSprites(ToImage(tilesetImage), tileset.TileSize()), t => t.ToBitmap());
 
             ClearGrid();
             ushort i = 0;

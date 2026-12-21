@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <!-- The Lib uses System.Drawing.Common, which only runs on Windows -->
+    <!-- Lib.Drawing uses System.Drawing.Common, which only runs on Windows -->
     <TargetFramework>net11.0-windows</TargetFramework>
     <RootNamespace>Lib.Tests</RootNamespace>
     <IsPackable>false</IsPackable>
@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Lib\Lib.csproj" />
+    <ProjectReference Include="..\Lib.Drawing\Lib.Drawing.csproj" />
   </ItemGroup>
 
   <ItemGroup>

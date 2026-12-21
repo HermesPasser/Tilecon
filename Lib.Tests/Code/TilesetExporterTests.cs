@@ -1,6 +1,7 @@
 ﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
-using System.Drawing;
+using tilecon.Core.Drawing;
+using tilecon.Core.Imaging;
 using System.IO;
 using tilecon.Core;
 
@@ -28,7 +29,7 @@ namespace tilecon.Tileset.Tests
         [TestMethod()]
         public void SaveTilesets_SingleBitmap()
         {
-            using var bmp = new Bitmap(768, 768);
+            using IImage bmp = DrawingBackend.Instance.Create(768, 768);
             string[] written = TilesetExporter.SaveTilesets(new[] { bmp }, Path.Combine(dir, "out.png"));
 
             CollectionAssert.AreEqual(new[] { Path.Combine(dir, "out.png") }, written);
@@ -38,7 +39,7 @@ namespace tilecon.Tileset.Tests
         [TestMethod()]
         public void SaveTilesets_PlayerSpriteIsPrefixed()
         {
-            using var bmp = new Bitmap(144, 192);
+            using IImage bmp = DrawingBackend.Instance.Create(144, 192);
             string[] written = TilesetExporter.SaveTilesets(new[] { bmp }, Path.Combine(dir, "hero.png"));
 
             CollectionAssert.AreEqual(new[] { Path.Combine(dir, "!$hero.png") }, written);
@@ -48,8 +49,8 @@ namespace tilecon.Tileset.Tests
         [TestMethod()]
         public void SaveTilesets_MultipleBitmaps()
         {
-            using var bmp1 = new Bitmap(768, 768);
-            using var bmp2 = new Bitmap(768, 768);
+            using IImage bmp1 = DrawingBackend.Instance.Create(768, 768);
+            using IImage bmp2 = DrawingBackend.Instance.Create(768, 768);
             string[] written = TilesetExporter.SaveTilesets(new[] { bmp1, bmp2 }, Path.Combine(dir, "out.png"));
 
             CollectionAssert.AreEqual(new[] { Path.Combine(dir, "out_1.png"), Path.Combine(dir, "out_2.png") }, written);
@@ -60,7 +61,7 @@ namespace tilecon.Tileset.Tests
         [TestMethod()]
         public void SaveTilesets_EmptyWritesNothing()
         {
-            Assert.AreEqual(0, TilesetExporter.SaveTilesets(new Bitmap[0], Path.Combine(dir, "out.png")).Length);
+            Assert.AreEqual(0, TilesetExporter.SaveTilesets(new IImage[0], Path.Combine(dir, "out.png")).Length);
             Assert.AreEqual(0, Directory.GetFiles(dir).Length);
         }
     }

@@ -5,6 +5,8 @@ using System.Windows.Forms;
 using System.ComponentModel;
 using tilecon.Core.Converter;
 using tilecon.Core;
+using tilecon.Core.Drawing;
+using tilecon.Core.Imaging;
 
 namespace tilecon
 {
@@ -15,13 +17,13 @@ namespace tilecon
     public partial class ConverterControl : UserControl
     {
         private int bmpCurrentIndex;
-        private Image inputTileset;
-        private Bitmap[] convertedBitmaps = new Bitmap[0];
+        private IImage inputTileset;
+        private IImage[] convertedBitmaps = new IImage[0];
 
-        public Bitmap[] ConvertedTilesets 
+        public IImage[] ConvertedTilesets 
         {
-            get => convertedBitmaps is null ? new Bitmap[0] : convertedBitmaps;
-            private set => convertedBitmaps = (value is null ? new Bitmap[0] : value);
+            get => convertedBitmaps is null ? new IImage[0] : convertedBitmaps;
+            private set => convertedBitmaps = (value is null ? new IImage[0] : value);
         }
 
         [Browsable(true), Category("Action"), Description("Fires when the convert button is clicked")]
@@ -66,8 +68,8 @@ namespace tilecon
             if (string.IsNullOrEmpty(filename))
                 throw new NullReferenceException($"{nameof(filename)} is null or empty");
 
-            inputTileset = Image.FromFile(filename);
-            pictureBoxInput.Image = inputTileset;
+            inputTileset = DrawingBackend.Instance.Load(filename);
+            pictureBoxInput.Image = inputTileset.ToBitmap();
             Enable();
         }
 
@@ -120,7 +122,7 @@ namespace tilecon
                 return;
             }
 
-            outputPictureBox.Image = convertedBitmaps[0];
+            outputPictureBox.Image = convertedBitmaps[0].ToBitmap();
             btnNextImg.Enabled = btnPreviusImg.Enabled = false;
             btnTransparency.Enabled = true;
 
@@ -146,11 +148,12 @@ namespace tilecon
         {
             if (colorDialog.ShowDialog() == DialogResult.OK)
             {
+                Color c = colorDialog.Color;
                 for (int i = 0; i < convertedBitmaps.Length; i++)
-                    convertedBitmaps[i] = ImageEditor.SetColorAsAlpha(convertedBitmaps[i], colorDialog.Color);
+                    convertedBitmaps[i] = ImageEditor.SetColorAsAlpha(convertedBitmaps[i], new Rgba(c.R, c.G, c.B, c.A));
                 
                 if (convertedBitmaps.Length > 0)
-                    outputPictureBox.Image = convertedBitmaps[bmpCurrentIndex];
+                    outputPictureBox.Image = convertedBitmaps[bmpCurrentIndex].ToBitmap();
             }
         }
 
@@ -176,7 +179,7 @@ namespace tilecon
             if (++bmpCurrentIndex >= convertedBitmaps.Length)
                 bmpCurrentIndex = 0;
 
-            outputPictureBox.Image = convertedBitmaps[bmpCurrentIndex];
+            outputPictureBox.Image = convertedBitmaps[bmpCurrentIndex].ToBitmap();
             labelMVPagesNumber.Text = bmpCurrentIndex + 1 + "/" + convertedBitmaps.Length;
         }
 
@@ -185,7 +188,7 @@ namespace tilecon
             if (--bmpCurrentIndex < 0)
                 bmpCurrentIndex = convertedBitmaps.Length - 1;
 
-            outputPictureBox.Image = convertedBitmaps[bmpCurrentIndex];
+            outputPictureBox.Image = convertedBitmaps[bmpCurrentIndex].ToBitmap();
             labelMVPagesNumber.Text = bmpCurrentIndex + 1 + "/" + convertedBitmaps.Length;
         }
 

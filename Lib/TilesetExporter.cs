@@ -1,4 +1,4 @@
-﻿using System.Drawing;
+﻿using tilecon.Core.Imaging;
 
 namespace tilecon.Core
 {
@@ -17,7 +17,7 @@ namespace tilecon.Core
         /// <param name="bitmaps">Converted tilesets.</param>
         /// <param name="filename">Path chosen by the user.</param>
         /// <returns>The paths of the written files.</returns>
-        public static string[] SaveTilesets(Bitmap[] bitmaps, string filename)
+        public static string[] SaveTilesets(IImage[] bitmaps, string filename)
         {
             if (bitmaps is null || bitmaps.Length == 0)
                 return Array.Empty<string>();
@@ -46,7 +46,7 @@ namespace tilecon.Core
         /// <summary>Checks if the bitmap has the size of a MV character sprite.</summary>
         /// <param name="bmp">Bitmap to be checked.</param>
         /// <returns>True if the bitmap is a character (player sprite).</returns>
-        public static bool IsPlayerSprite(Bitmap bmp)
+        public static bool IsPlayerSprite(IImage bmp)
             => (bmp.Width == 48 && bmp.Height == 64) || (bmp.Width == 144 && bmp.Height == 192);
     }
 }

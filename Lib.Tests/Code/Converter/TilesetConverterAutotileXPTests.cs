@@ -1,5 +1,5 @@
 ﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
-using System.Drawing;
+using tilecon.Core.Imaging;
 using tilecon.Tileset.Tests;
 using tilecon.Core.Converter;
 using tilecon.Core;
@@ -18,16 +18,16 @@ namespace tilecon.Tileset.Converter.Tests
         [TestMethod()]
         public void Convert_XPAutotileToMVTest()
         {
-            Bitmap converted = converter.ConvertToMV(BitmapFromResourceStream("Lib.Tests.Images.XP.XPAuto_in.png"))[0];
-            Bitmap XPOut = BitmapFromResourceStream("Lib.Tests.Images.XP.Converter.XPAuto_out_success.png");
+            IImage converted = converter.ConvertToMV(ImageFromResourceStream("Lib.Tests.Images.XP.XPAuto_in.png"))[0];
+            IImage XPOut = ImageFromResourceStream("Lib.Tests.Images.XP.Converter.XPAuto_out_success.png");
             Assert.IsTrue(ImageEditor.IsEqual(converted, XPOut));
         }
 
         [TestMethod()]
         public void Convert_XPAnimatedToMVTest()
         {
-            Bitmap converted = converter.ConvertToMV(BitmapFromResourceStream("Lib.Tests.Images.XP.XPAutoAnim_in.png"))[0];
-            Bitmap XPOut = BitmapFromResourceStream("Lib.Tests.Images.XP.Converter.XPAutoAnim_out_success.png");
+            IImage converted = converter.ConvertToMV(ImageFromResourceStream("Lib.Tests.Images.XP.XPAutoAnim_in.png"))[0];
+            IImage XPOut = ImageFromResourceStream("Lib.Tests.Images.XP.Converter.XPAutoAnim_out_success.png");
             Assert.IsTrue(ImageEditor.IsEqual(converted, XPOut));
         }
     }

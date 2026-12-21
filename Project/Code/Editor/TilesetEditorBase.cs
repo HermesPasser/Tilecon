@@ -3,6 +3,8 @@ using System.Drawing;
 using System.Windows.Forms;
 using System.Collections.Generic;
 using tilecon.Core;
+using tilecon.Core.Drawing;
+using tilecon.Core.Imaging;
 
 namespace tilecon.Tileset.Editor
 {
@@ -28,6 +30,9 @@ namespace tilecon.Tileset.Editor
             this.tileset = tileset;
             this.parent = control;
         }
+
+        /// <summary>Wrap a WinForms image so it can be used by the Lib.</summary>
+        protected static IImage ToImage(Image img) => (img as Bitmap ?? new Bitmap(img)).ToImage();
 
         /// <summary>Clear, dispose, and remove the grid from the attached control.</summary>
         public void ClearGrid()

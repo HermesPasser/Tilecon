@@ -1,4 +1,4 @@
-﻿using System.Drawing;
+﻿using tilecon.Core.Imaging;
 using static tilecon.Core.ImageEditor;
 
 namespace tilecon.Core.Converter
@@ -38,13 +38,13 @@ namespace tilecon.Core.Converter
         /// <summary>Split and save each sprite</summary>
         /// <param name="img">Image to be cropped in sprites.</param>
         /// <param name="fileDir">The directory for the sprites to be saved.</param>
-        public virtual void SaveEachSubimage(Image img, string fileDir)
+        public virtual void SaveEachSubimage(IImage img, string fileDir)
         {
             int spriteSize = inputTileset.TileSize();
             string ex = Path.GetExtension(fileDir);
             fileDir = Path.Combine(Path.GetDirectoryName(fileDir) ?? string.Empty, Path.GetFileNameWithoutExtension(fileDir) + "_");
 
-            Bitmap[] sprites = SplitImageInSprites(img, spriteSize, spriteSize);
+            IImage[] sprites = SplitImageInSprites(img, spriteSize, spriteSize);
 
             for (int i = 0; i < sprites.Length; i++)
             {
@@ -91,12 +91,13 @@ namespace tilecon.Core.Converter
             return outputTileset;
         }
         
-        /// <summary>Create a empty bitmap with the size of the output tileset.</summary>
-        /// <returns>Bitmap with the size of output tileset.</returns>
-        protected Bitmap GetOutputBitmap()
+        /// <summary>Create a empty image with the size of the output tileset.</summary>
+        /// <param name="source">Image being converted, the new image comes from the same backend.</param>
+        /// <returns>Image with the size of output tileset.</returns>
+        protected IImage GetOutputImage(IImage source)
         {
-            Bitmap bmp = new Bitmap(outputTileset.SizeWidth(), outputTileset.SizeHeight());
-            bmp.SetPixel(0, 0, Color.White);
+            IImage bmp = source.CreateBlank(outputTileset.SizeWidth(), outputTileset.SizeHeight());
+            bmp.SetPixel(0, 0, Rgba.White);
             return bmp;
         }
 
@@ -104,14 +105,10 @@ namespace tilecon.Core.Converter
         /// <param name="img">Sprite to mode be setted.</param>
         /// <param name="spriteSize">Size of new sprite.</param>
         /// <returns>A bitmap who contains the sprite with the setted mode.</returns>
-        public Bitmap SetModeInSprite(Image img, int spriteSize)
+        public IImage SetModeInSprite(IImage img, int spriteSize)
         {
             int x = 0, y = 0, z = GetOffset();
-            Bitmap temp = new Bitmap(spriteSize, spriteSize);
-            Bitmap bmp = img as Bitmap;
-            
-            Rectangle rect = new Rectangle(0, 0, img.Width, img.Height);
-            Graphics graphics = Graphics.FromImage(temp);
+            IImage bmp = img;
 
             switch (mode)
             {
@@ -149,16 +146,15 @@ namespace tilecon.Core.Converter
                     break;
             }
 
-            graphics.DrawImage(bmp, x, y, rect, GraphicsUnit.Pixel);
-            graphics.Dispose();
-            bmp = temp;
-            return bmp;
+            IImage temp = img.CreateBlank(spriteSize, spriteSize);
+            temp.Paste(bmp, x, y, img.Width, img.Height);
+            return temp;
         }
 
         /// <summary>Remove empty sprites of a list.</summary>
         /// <param name="sprites">List of sprites.</param>
         /// <returns>List of sprites not empty.</returns>
-        protected List<Bitmap> RemoveAlphaSprites(List<Bitmap> sprites)
+        protected List<IImage> RemoveAlphaSprites(List<IImage> sprites)
         {
             for (int g = 0; ignoreAlpha && g < sprites.Count; g++)
                 if (IsAlphaImage(sprites[g])) sprites.Remove(sprites[g]);
@@ -168,16 +164,16 @@ namespace tilecon.Core.Converter
         /// <summary>Remove empty sprites of a list.</summary>
         /// <param name="sprites">Array of sprites.</param>
         /// <returns>List of sprites not empty.</returns>
-        protected List<Bitmap> RemoveAlphaSprites(Bitmap[] sprites)
+        protected List<IImage> RemoveAlphaSprites(IImage[] sprites)
         {
-            List<Bitmap> spritesList = new List<Bitmap>(sprites);
+            List<IImage> spritesList = new List<IImage>(sprites);
             return RemoveAlphaSprites(spritesList);
         }
 
         /// <summary>if the image is convertible to MV tileset.</summary>
         /// <param name="img">Image to be checked.</param>
         /// <returns>Return true if the image is convertible and false if not.</returns>
-        public virtual bool IsConvertible(Image img)
+        public virtual bool IsConvertible(IImage img)
         {
             if (inputTileset.TilesetName() != Tileset.XP_Tile.Name)
             {
@@ -196,10 +192,8 @@ namespace tilecon.Core.Converter
         /// <param name="width">Max width to be pasted in the bitmap.</param>
         /// <param name="currentSprite">The current sprite to be pasted.</param>
         /// <returns>currentSprite will be returned in case it is necessary to continue the process in another image.</returns>
-        protected int PasteEachSpriteVertical(Bitmap origin, List<Bitmap> spritesToBePasted, int initY, int initX, int height, int width, int currentSprite)
+        protected int PasteEachSpriteVertical(IImage origin, List<IImage> spritesToBePasted, int initY, int initX, int height, int width, int currentSprite)
         {
-            Rectangle rect = new Rectangle(0, 0, outputSpriteSize, outputSpriteSize);
-            Graphics graphics = Graphics.FromImage(origin);
            
             for (int x = initX; x < width; x += outputSpriteSize)
             {
@@ -209,11 +203,10 @@ namespace tilecon.Core.Converter
                         break;
 
                     spritesToBePasted[currentSprite] = SetModeInSprite(spritesToBePasted[currentSprite], outputSpriteSize);
-                    graphics.DrawImage(spritesToBePasted[currentSprite], x, y, rect, GraphicsUnit.Pixel);
+                    origin.Paste(spritesToBePasted[currentSprite], x, y, outputSpriteSize, outputSpriteSize);
                     currentSprite++;
                 }
             }
-            graphics.Dispose();
             return currentSprite;
         }
 
@@ -226,10 +219,8 @@ namespace tilecon.Core.Converter
         /// <param name="width">Max width to be pasted in the bitmap.</param>
         /// <param name="currentSprite">The current sprite to be pasted.</param>
         /// <returns>currentSprite will be returned in case it is necessary to continue the process in another image.</returns>
-        protected int PasteEachSpriteHorizontal(Bitmap origin, List<Bitmap> spritesToBePasted, int initY, int initX, int height, int width, int currentSprite)
+        protected int PasteEachSpriteHorizontal(IImage origin, List<IImage> spritesToBePasted, int initY, int initX, int height, int width, int currentSprite)
         {   
-            Rectangle rect = new Rectangle(0, 0, outputSpriteSize, outputSpriteSize);
-            Graphics graphics = Graphics.FromImage(origin);
             
             for (int y = initY; y < height; y += outputSpriteSize)
             {
@@ -239,11 +230,10 @@ namespace tilecon.Core.Converter
                         break;
 
                     spritesToBePasted[currentSprite] = SetModeInSprite(spritesToBePasted[currentSprite], outputSpriteSize);
-                    graphics.DrawImage(spritesToBePasted[currentSprite], x, y, rect, GraphicsUnit.Pixel);
+                    origin.Paste(spritesToBePasted[currentSprite], x, y, outputSpriteSize, outputSpriteSize);
                     currentSprite++;
                 }
             }
-            graphics.Dispose();
             return currentSprite;
         }
 
@@ -257,11 +247,11 @@ namespace tilecon.Core.Converter
         /// <summary>Split the image in various sprites.</summary>
         /// <param name="img">Image to be slip.</param>
         /// <returns>A list of sprites.</returns>
-        protected abstract List<Bitmap> GetSprites(Image img);
+        protected abstract List<IImage> GetSprites(IImage img);
         
         /// <summary>Converter the image to MV tileset.</summary>
         /// <param name="img">Image to be converted</param>
         /// <returns>An array of bitmaps converteds to MV tileset.</returns>
-        public abstract Bitmap[] ConvertToMV(Image img);   
+        public abstract IImage[] ConvertToMV(IImage img);   
     }
 }

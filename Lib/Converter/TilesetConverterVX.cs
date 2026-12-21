@@ -1,4 +1,4 @@
-﻿using System.Drawing;
+﻿using tilecon.Core.Imaging;
 using static tilecon.Core.ImageEditor;
 
 namespace tilecon.Core.Converter
@@ -15,18 +15,18 @@ namespace tilecon.Core.Converter
         /// <summary>Split the image in various sprites.</summary>
         /// <param name="img">Image to be slip.</param>
         /// <returns>A list of sprites.</returns>
-        protected override List<Bitmap> GetSprites(Image img)
+        protected override List<IImage> GetSprites(IImage img)
         {
             int spriteSize = inputTileset.TileSize();
             int height = inputTileset.SizeHeight();
             int width = inputTileset.SizeWidth();
-            Bitmap[] sprites = new Bitmap[(img.Width / spriteSize) * (img.Height / spriteSize)];
+            IImage[] sprites = new IImage[(img.Width / spriteSize) * (img.Height / spriteSize)];
 
             for (int x = 0, i = 0; x < width; x += spriteSize)
             {
                 for (int y = 0; y < height; y += spriteSize, i++)
                 {
-                    sprites[i] = Crop(img as Bitmap, x, y, spriteSize, spriteSize); 
+                    sprites[i] = Crop(img, x, y, spriteSize, spriteSize); 
                 }
             }
             return RemoveAlphaSprites(sprites);
@@ -35,13 +35,13 @@ namespace tilecon.Core.Converter
         /// <summary>Converter the image to MV tileset.</summary>
         /// <param name="img">Image to be converted</param>
         /// <returns>An array of bitmaps converteds to MV tileset.</returns>
-        public override Bitmap[] ConvertToMV(Image img)
+        public override IImage[] ConvertToMV(IImage img)
         {
             if (!IsConvertible(img))
-                return new Bitmap[0];
+                return new IImage[0];
 
-            List<Bitmap> images = new List<Bitmap>();
-            List<Bitmap> sprites = GetSprites(img);
+            List<IImage> images = new List<IImage>();
+            List<IImage> sprites = GetSprites(img);
             string name = outputTileset.TilesetName();
             int i = 0;
 
@@ -49,13 +49,13 @@ namespace tilecon.Core.Converter
             {
                 TilesetConverterVertical con = new TilesetConverterVertical(inputTileset, mode, ignoreAlpha);
                 sprites.Clear();
-                sprites = con.GetSprites(img as Bitmap);
+                sprites = con.GetSpritesInRows(img);
             }
             
             //For each image
             while (i < sprites.Count)
             {
-                Bitmap tempBmp = GetOutputBitmap();
+                IImage tempBmp = GetOutputImage(img);
 
                 //Set image format
                 if (name == Tileset.MV_A12.Name || name == Tileset.MV_A4.Name || name == Tileset.MV_A3.Name)
