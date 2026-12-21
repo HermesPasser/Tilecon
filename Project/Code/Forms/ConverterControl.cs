@@ -94,22 +94,26 @@ namespace tilecon
             {
                 TilesetConverterBase con = TilesetConverterFactory.Create(tileset, mode, IgnoreAlpha);
 
-                // This msgbox was inside TilesetConverterBase.IsConvertible. I'm not sure
-                // if my past intent was of only show the error when explicitly call for the 
-                // base method
-                if (!con.IsConvertible(inputTileset)) {
-                    System.Windows.Forms.MessageBox.Show(Vocab.GetText("sizeNotMatchErrorMsg"));
+                if (!con.IsConvertible(inputTileset))
+                {
+                    MessageBox.Show(this, Vocab.GetText("sizeNotMatchErrorMsg"));
+                    btnConvert.Text = Vocab.GetText("converter");
+                    return;
                 }
 
                 convertedBitmaps = con.ConvertToMV(inputTileset);
             }
             catch (SizeException ex)
             {
+                // SizeException messages are Vocab keys
                 MessageBox.Show(this, Vocab.GetText(ex.Message));
+                btnConvert.Text = Vocab.GetText("converter");
+                return;
             }
             catch (ConvertException ex)
             {
                 MessageBox.Show(this, ex.Message);
+                btnConvert.Text = Vocab.GetText("converter");
                 return;
             }
 
