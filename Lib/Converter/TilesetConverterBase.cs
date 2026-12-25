@@ -42,15 +42,14 @@ namespace tilecon.Core.Converter
         {
             int spriteSize = inputTileset.TileSize();
             string ex = Path.GetExtension(fileDir);
-            fileDir = Path.GetDirectoryName(fileDir) + @"\" + Path.GetFileNameWithoutExtension(fileDir) + "_";
+            fileDir = Path.Combine(Path.GetDirectoryName(fileDir) ?? string.Empty, Path.GetFileNameWithoutExtension(fileDir) + "_");
 
             Bitmap[] sprites = SplitImageInSprites(img, spriteSize, spriteSize);
 
             for (int i = 0; i < sprites.Length; i++)
             {
                 int ipp = i + 1;
-                string s = ipp > 99 ? s = ipp.ToString() : ipp > 9 ? s = ipp.ToString() : s = "0" + ipp;
-                sprites[i].Save(fileDir + s + ex);
+                sprites[i].Save(fileDir + ipp.ToString("00") + ex);
             }
         }
 
@@ -183,10 +182,7 @@ namespace tilecon.Core.Converter
             if (inputTileset.TilesetName() != Tileset.XP_Tile.Name)
             {
                 if (img.Width != inputTileset.SizeWidth() || img.Height != inputTileset.SizeHeight())
-                {
-                    System.Console.WriteLine($"{img.Width}x{img.Height} != {inputTileset.SizeWidth()}x{inputTileset.SizeHeight()} | input tileset: {inputTileset}");
                     return false;
-                }
             }
             return true;
         }
