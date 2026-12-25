@@ -34,6 +34,7 @@ It's like the converter but interactive. You can choose individually which tiles
 | `Lib.Skia` | `IImage` backend using SkiaSharp. Gives the same pixels as the GDI+ one. | Windows, Linux, macOS |
 | `Project` | The WinForms app (Tileset Converter MV). | Windows |
 | `Lib.Tests` | Converts the sample tilesets and runs the editor, comparing the results with the expected images, with SkiaSharp everywhere and also with System.Drawing on Windows. | Any OS |
+| `Project.Tests` | Drives the WinForms controls (editor and converter tabs) without showing them. | Windows |
 
 New frontends (a CLI, a Linux UI...) only need `Lib` plus one of the backends.
 
