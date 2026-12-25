@@ -29,12 +29,11 @@ It's like the converter but interactive. You can choose individually which tiles
 
 | Project | What it is | Runs on |
 |---|---|---|
-| `Lib` | The conversion logic (converters, tileset types, export). Works on the `IImage` interface and depends on no image library. | Any OS |
+| `Lib` | The conversion logic (converters, editor, tileset types, export). Works on the `IImage` interface and depends on no image library. | Any OS |
 | `Lib.Drawing` | `IImage` backend using `System.Drawing` (GDI+). Used by the WinForms app. | Windows |
 | `Lib.Skia` | `IImage` backend using SkiaSharp. Gives the same pixels as the GDI+ one. | Windows, Linux, macOS |
 | `Project` | The WinForms app (Tileset Converter MV). | Windows |
-| `Lib.Tests` | Converts the sample tilesets and compares them with the expected images, with SkiaSharp everywhere and also with System.Drawing on Windows. | Any OS |
-| `Tests` | Tests of the WinForms editor. | Windows |
+| `Lib.Tests` | Converts the sample tilesets and runs the editor, comparing the results with the expected images, with SkiaSharp everywhere and also with System.Drawing on Windows. | Any OS |
 
 New frontends (a CLI, a Linux UI...) only need `Lib` plus one of the backends.
 

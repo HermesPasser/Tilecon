@@ -34,7 +34,6 @@ jobs:
       - name: Build
         run: dotnet build tilecon.sln -c Release -p:EnableWindowsTargeting=true
 
-      # Only the Lib tests: they use the SkiaSharp backend here. The WinForms
-      # (editor) tests need Windows
+      # The Lib tests use the SkiaSharp backend here
       - name: Test the Lib
         run: dotnet test Lib.Tests/Lib.Tests.csproj -c Release --no-build
