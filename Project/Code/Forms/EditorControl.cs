@@ -23,6 +23,8 @@ namespace tilecon
         private ITileset mvTilesetType;
         private string originFilename;
         private byte customSpriteSize;
+        // Last mode chosen by the user, given to each new input
+        private SpriteMode mode = SpriteMode.ALIGN_TOP_LEFT;
 
         [Description("add...")]
         public event EventHandler TilesetLoaded;
@@ -113,6 +115,7 @@ namespace tilecon
             input?.Dispose();
 
             input = newInput;
+            input.Mode = mode;
             inputGrid = new TileGrid(inputPanel, input.Tiles.Count, input.TileSize, input.TilePosition);
             for (int i = 0; i < input.Tiles.Count; i++)
                 inputGrid.SetImage(i, input.Tiles[i]);
@@ -125,6 +128,7 @@ namespace tilecon
         /// <param name="mode"></param>
         public void UpdateImage(SpriteMode mode)
         {
+            this.mode = mode;
             if (input != null)
                 input.Mode = mode;
         }

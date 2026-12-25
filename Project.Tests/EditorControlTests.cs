@@ -1,9 +1,11 @@
+using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using tilecon;
 using tilecon.Core;
 using tilecon.Core.Drawing;
+using tilecon.Core.Editor;
 using tilecon.Core.Imaging;
 
 namespace Project.Tests
@@ -59,6 +61,28 @@ namespace Project.Tests
             Assert.IsNull(editor.Find<PictureBox>("pictureBoxPreview").Image);
             output[5].PerformClick();
             Assert.IsNull(output[5].BackgroundImage);
+        }
+
+        [STATestMethod]
+        public void LoadGrid_KeepsTheModeChosenBefore()
+        {
+            using var editor = new EditorControl();
+            editor.UpdateImage(SpriteMode.RESIZE);
+            editor.LoadTileset(ControlTestHelpers.Image("VX/VX_a5_in.png"), Tileset.VX_Ace_A5);
+
+            // The first load and a reload must both use the mode in the combo box
+            for (int load = 0; load < 2; load++)
+            {
+                editor.LoadGrid();
+                editor.Find<Panel>("inputPanel").Tiles()[0].PerformClick();
+
+                using IImage img = DrawingBackend.Instance.Load(ControlTestHelpers.Image("VX/VX_a5_in.png"));
+                using var expected = new EditorInput(Tileset.VX_Ace_A5, img) { Mode = SpriteMode.RESIZE };
+                expected.Select(0);
+
+                var preview = (Bitmap)editor.Find<PictureBox>("pictureBoxPreview").Image;
+                Assert.IsTrue(ImageEditor.IsEqual(expected.SelectedTile, preview.ToImage()), $"load {load + 1}");
+            }
         }
 
         [STATestMethod]
