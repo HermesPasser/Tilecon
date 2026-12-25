@@ -22,17 +22,22 @@
     <ProjectReference Include="..\Project\Tileset Converter MV.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <!-- Expected outputs of the editor tests -->
-    <EmbeddedResource Include="Images\**\*" />
-    <!-- Input tilesets live in Lib.Tests, shared with the converter tests;
+    <!-- Input tilesets and expected editor outputs live in Lib.Tests;
          keep the old resource names (Tests.Images.<Folder>.<File>) -->
     <EmbeddedResource Include="..\Lib.Tests\Images\Alpha\*.*" LogicalName="Tests.Images.Alpha.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\Lib.Tests\Images\Alpha\Editor\*.*" LogicalName="Tests.Images.Alpha.Editor.%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\Lib.Tests\Images\Custom\*.*" LogicalName="Tests.Images.Custom.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\Lib.Tests\Images\Custom\Editor\*.*" LogicalName="Tests.Images.Custom.Editor.%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\Lib.Tests\Images\R2k\*.*" LogicalName="Tests.Images.R2k.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\Lib.Tests\Images\R2k\Editor\*.*" LogicalName="Tests.Images.R2k.Editor.%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\Lib.Tests\Images\R95\*.*" LogicalName="Tests.Images.R95.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\Lib.Tests\Images\R95\Editor\*.*" LogicalName="Tests.Images.R95.Editor.%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\Lib.Tests\Images\S97\*.*" LogicalName="Tests.Images.S97.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\Lib.Tests\Images\S97\Editor\*.*" LogicalName="Tests.Images.S97.Editor.%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\Lib.Tests\Images\VX\*.*" LogicalName="Tests.Images.VX.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\Lib.Tests\Images\VX\Editor\*.*" LogicalName="Tests.Images.VX.Editor.%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\Lib.Tests\Images\XP\*.*" LogicalName="Tests.Images.XP.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\Lib.Tests\Images\XP\Editor\*.*" LogicalName="Tests.Images.XP.Editor.%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
