@@ -1,0 +1,27 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- The Lib uses System.Drawing.Common, which only runs on Windows -->
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <RootNamespace>Lib.Tests</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="MSTest.TestAdapter" Version="3.6.4" />
+    <PackageReference Include="MSTest.TestFramework" Version="3.6.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Lib\Lib.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Input tilesets and expected converter outputs.
+         Resource names: Lib.Tests.Images.<Folder>[.Converter].<File> -->
+    <EmbeddedResource Include="Images\**\*" />
+  </ItemGroup>
+
+</Project>

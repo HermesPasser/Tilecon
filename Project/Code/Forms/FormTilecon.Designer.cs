@@ -1,4 +1,4 @@
-﻿using tilecon.Tileset;
+﻿using tilecon.Core;
 namespace tilecon
 {
     partial class FormTilecon
@@ -890,31 +890,6 @@ namespace tilecon
         }
 
         #endregion
-        private void BindDataSourceToCbMakerComboBox()
-        {
-            var cbMakerItens = new System.Collections.Generic.List<ITileset>(new ITileset[] {
-                Tileset.Tileset.R95,
-                Tileset.Tileset.S97,
-                Tileset.Tileset.Alpha,
-                Tileset.Tileset.R2k_2k3_Auto,
-                Tileset.Tileset.R2k_2k3_AnimObj,
-                Tileset.Tileset.R2k_2k3_AB,
-                Tileset.Tileset.R2k_2k3_A,
-                Tileset.Tileset.R2k_2k3_B,
-                Tileset.Tileset.XP_Auto,
-                Tileset.Tileset.XP_Tile,
-                Tileset.Tileset.VX_Ace_A12,
-                Tileset.Tileset.VX_Ace_A3,
-                Tileset.Tileset.VX_Ace_A4,
-                Tileset.Tileset.VX_Ace_A5,
-                Tileset.Tileset.VX_Ace_BE,
-                Tileset.Tileset.Custom(0)
-            });
-            this.cbMaker.BindingContext = new System.Windows.Forms.BindingContext();
-            this.cbMaker.DataSource = cbMakerItens;
-            this.cbMaker.SelectedIndex = 9;
-        }
-
         private System.Windows.Forms.OpenFileDialog openFileDialog1;
         private System.Windows.Forms.Button btnOpen;
         private System.Windows.Forms.Button btnSaveEachSprite;

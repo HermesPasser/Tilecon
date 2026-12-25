@@ -3,7 +3,7 @@ using System.Drawing;
 using System.ComponentModel;
 using System.Windows.Forms;
 using tilecon.Tileset.Editor;
-using tilecon.Tileset;
+using tilecon.Core;
 
 namespace tilecon
 {
@@ -53,6 +53,7 @@ namespace tilecon
         }
 
         /// <summary>Stores the value to set Maker.Custom.SPRITE_SIZE when generete the grid.</summary>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public byte CustomSpriteSize
         {
             set => customSpriteSize = value;
@@ -61,14 +62,14 @@ namespace tilecon
 
         public void LoadGrid()
         {
-            if (mvTilesetType.TilesetName() == Tileset.Tileset.Custom(0).Name)
+            if (Core.Tileset.IsCustom(mvTilesetType))
             {
                 if (customSpriteSize == 0)
                 {
                     MessageBox.Show(Vocab.GetText("sizeIsZeroErrorMsg"));
                     return;
                 }
-                mvTilesetType = Tileset.Tileset.Custom(customSpriteSize);
+                mvTilesetType = Core.Tileset.WithCustomSize(mvTilesetType, customSpriteSize);
             }
 
             Image img = Image.FromFile(originFilename);
@@ -97,12 +98,12 @@ namespace tilecon
 
             switch (cbOutput.SelectedIndex)
             {
-                case 0: tileset = Tileset.Tileset.MV_A12; break;
-                case 1: tileset = Tileset.Tileset.MV_A3; break;
-                case 2: tileset = Tileset.Tileset.MV_A4; break;
-                case 3: tileset = Tileset.Tileset.MV_A5; break;
+                case 0: tileset = Core.Tileset.MV_A12; break;
+                case 1: tileset = Core.Tileset.MV_A3; break;
+                case 2: tileset = Core.Tileset.MV_A4; break;
+                case 3: tileset = Core.Tileset.MV_A5; break;
                 case 4:
-                default: tileset = Tileset.Tileset.MV_BE; break;
+                default: tileset = Core.Tileset.MV_BE; break;
             }
             gridOut = new TilesetEditorOutput(tileset, outputPanel, gridIn);
         }
@@ -116,6 +117,7 @@ namespace tilecon
         }
 
         /// <summary>Defines the value of the CheckBox that shows the output tileset type (0: A1-2, 1: A3, 2: A4, 3: A5, 4: B-C).</summary>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public int OutputComboBoxCurrentIndex
         {
             set => cbOutput.SelectedIndex =  (value < cbOutput.Items.Count) 

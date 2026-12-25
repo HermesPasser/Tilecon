@@ -1,9 +1,7 @@
-﻿using System.Collections.Generic;
-using System.Drawing;
-using System.IO;
-using static tilecon.ImageEditor;
+﻿using System.Drawing;
+using static tilecon.Core.ImageEditor;
 
-namespace tilecon.Tileset.Converter
+namespace tilecon.Core.Converter
 {
     /// <summary>Super class for all tileset converters.</summary>
     public abstract class TilesetConverterBase
@@ -44,17 +42,19 @@ namespace tilecon.Tileset.Converter
         {
             int spriteSize = inputTileset.TileSize();
             string ex = Path.GetExtension(fileDir);
-            fileDir = Path.GetDirectoryName(fileDir) + @"\" + Path.GetFileNameWithoutExtension(fileDir) + "_";
+            fileDir = Path.Combine(Path.GetDirectoryName(fileDir) ?? string.Empty, Path.GetFileNameWithoutExtension(fileDir) + "_");
 
             Bitmap[] sprites = SplitImageInSprites(img, spriteSize, spriteSize);
 
             for (int i = 0; i < sprites.Length; i++)
             {
                 int ipp = i + 1;
-                string s = ipp > 99 ? s = ipp.ToString() : ipp > 9 ? s = ipp.ToString() : s = "0" + ipp;
-                sprites[i].Save(fileDir + s + ex);
+                sprites[i].Save(fileDir + ipp.ToString("00") + ex);
             }
         }
+
+        /// <summary>Tileset type the input will be converted to.</summary>
+        public ITileset OutputTileset => outputTileset;
 
         /// <summary>Set  the output tileset and output tileset size based in the input tileset.</summary>
         /// <returns>The output tileset.</returns>
@@ -177,16 +177,12 @@ namespace tilecon.Tileset.Converter
         /// <summary>if the image is convertible to MV tileset.</summary>
         /// <param name="img">Image to be checked.</param>
         /// <returns>Return true if the image is convertible and false if not.</returns>
-        protected virtual bool IsConvertible(Image img)
+        public virtual bool IsConvertible(Image img)
         {
             if (inputTileset.TilesetName() != Tileset.XP_Tile.Name)
             {
                 if (img.Width != inputTileset.SizeWidth() || img.Height != inputTileset.SizeHeight())
-                {
-                    System.Console.WriteLine($"{img.Width}x{img.Height} != {inputTileset.SizeWidth()}x{inputTileset.SizeHeight()} | input tileset: {inputTileset}");
-                    System.Windows.Forms.MessageBox.Show(Vocab.GetText("sizeNotMatchErrorMsg"));
                     return false;
-                }
             }
             return true;
         }

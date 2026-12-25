@@ -1,8 +1,7 @@
-﻿using System.Collections.Generic;
-using System.Drawing;
-using static tilecon.ImageEditor;
+﻿using System.Drawing;
+using static tilecon.Core.ImageEditor;
 
-namespace tilecon.Tileset.Converter
+namespace tilecon.Core.Converter
 {
     /// <summary>Converter class for vx tilesets.</summary>
     public class TilesetConverterVX : TilesetConverterBase
@@ -38,7 +37,9 @@ namespace tilecon.Tileset.Converter
         /// <returns>An array of bitmaps converteds to MV tileset.</returns>
         public override Bitmap[] ConvertToMV(Image img)
         {
-            if (!IsConvertible(img)) return new Bitmap[1];
+            if (!IsConvertible(img))
+                return new Bitmap[0];
+
             List<Bitmap> images = new List<Bitmap>();
             List<Bitmap> sprites = GetSprites(img);
             string name = outputTileset.TilesetName();

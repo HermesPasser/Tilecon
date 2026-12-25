@@ -1,10 +1,14 @@
-﻿namespace tilecon
+﻿namespace tilecon.Core
 {
     public interface ITileset
     {
         /// <summary>Get the tileset name.</summary>
         /// <returns>Tileset name.</returns>
         string TilesetName();
+
+        /// <summary>Get a short name for labels, such as "A1-2" for the MV tileset A1-2.</summary>
+        /// <returns>The short name, or the full name when the tileset has none.</returns>
+        string ShortName();
 
         /// <summary>Get the sprite size.</summary>
         /// <returns>Sprite size.</returns>

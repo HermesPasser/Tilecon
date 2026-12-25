@@ -1,5 +1,5 @@
 ﻿
-namespace tilecon.Tileset
+namespace tilecon.Core
 {
     public class Tileset : ITileset
     {
@@ -7,10 +7,12 @@ namespace tilecon.Tileset
         public readonly short Width;
         public readonly short Height;
         public readonly string Name;
+        private readonly string? shortName;
 
-        private Tileset(byte tileSize, short width, short height, string name)
+        private Tileset(byte tileSize, short width, short height, string name, string? shortName = null)
         {
             Name = name;
+            this.shortName = shortName;
             Width = width;
             Height = height;
             Size = tileSize;
@@ -21,8 +23,21 @@ namespace tilecon.Tileset
         public short SizeHeight() => Height;
         public byte TileSize() => Size;
         public string TilesetName() => Name;
+        public string ShortName() => shortName ?? Name;
 
-        public static Tileset Custom(byte s) => new Tileset(s, -1, -1, "Custom");
+        private const string CustomName = "Custom";
+
+        public static Tileset Custom(byte s) => new Tileset(s, -1, -1, CustomName);
+
+        /// <summary>Whether the tileset is a custom one, whatever its tile size.</summary>
+        public static bool IsCustom(ITileset t) => t.TilesetName() == CustomName;
+
+        /// <summary>
+        /// The tileset to convert: a custom tileset with the given tile size when
+        /// <paramref name="t"/> is custom (such as the placeholder in <see cref="InputTilesets"/>),
+        /// otherwise <paramref name="t"/> itself.
+        /// </summary>
+        public static ITileset WithCustomSize(ITileset t, byte size) => IsCustom(t) ? Custom(size) : t;
 
         public static readonly Tileset R95 = new Tileset(32, 256, 1024, "RPG Maker 95");
         public static readonly Tileset S97 = new Tileset(32, 384, 1024, "Sim RPG Maker 97");
@@ -44,12 +59,37 @@ namespace tilecon.Tileset
         public static readonly Tileset VX_Ace_A5 = new Tileset(32, 256, 512, "RPG Maker VX/Ace (Tileset A5)");
         public static readonly Tileset VX_Ace_BE = new Tileset(32, 512, 512, "RPG Maker VX/Ace (Tileset B-E)");
 
-        public static readonly Tileset MV_A12 = new Tileset(48, 768, 576, "RPG Maker MV (Tileset A1-2)");
-        public static readonly Tileset MV_A3 = new Tileset(48, 768, 384, "RPG Maker MV (Tileset A3)");
-        public static readonly Tileset MV_A4 = new Tileset(48, 768, 720, "RPG Maker MV (Tileset A4)");
-        public static readonly Tileset MV_A5 = new Tileset(48, 384, 768, "RPG Maker MV (Tileset A5)");
-        public static readonly Tileset MV_BE = new Tileset(48, 768, 768, "RPG Maker MV (Tileset B-E)");
-        public static readonly Tileset MV_Other = new Tileset(48, -1, -1, "RPG Maker MV (Others)");
+        public static readonly Tileset MV_A12 = new Tileset(48, 768, 576, "RPG Maker MV (Tileset A1-2)", "A1-2");
+        public static readonly Tileset MV_A3 = new Tileset(48, 768, 384, "RPG Maker MV (Tileset A3)", "A3");
+        public static readonly Tileset MV_A4 = new Tileset(48, 768, 720, "RPG Maker MV (Tileset A4)", "A4");
+        public static readonly Tileset MV_A5 = new Tileset(48, 384, 768, "RPG Maker MV (Tileset A5)", "A5");
+        public static readonly Tileset MV_BE = new Tileset(48, 768, 768, "RPG Maker MV (Tileset B-E)", "B-E");
+        public static readonly Tileset MV_Other = new Tileset(48, -1, -1, "RPG Maker MV (Others)", "Character");
+
+        /// <summary>
+        /// Every tileset that can be converted, in the order a frontend should list them.
+        /// The last one is the custom placeholder (tile size 0): replace it with
+        /// <see cref="Custom(byte)"/> and the size the user chose before converting.
+        /// </summary>
+        public static readonly IReadOnlyList<Tileset> InputTilesets = new[]
+        {
+            R95,
+            S97,
+            Alpha,
+            R2k_2k3_Auto,
+            R2k_2k3_AnimObj,
+            R2k_2k3_AB,
+            R2k_2k3_A,
+            R2k_2k3_B,
+            XP_Auto,
+            XP_Tile,
+            VX_Ace_A12,
+            VX_Ace_A3,
+            VX_Ace_A4,
+            VX_Ace_A5,
+            VX_Ace_BE,
+            Custom(0),
+        };
 
         public static bool IsR2k_2k3(Tileset t)
         {
