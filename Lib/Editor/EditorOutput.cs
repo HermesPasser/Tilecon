@@ -61,12 +61,9 @@ namespace tilecon.Core.Editor
         }
 
         /// <summary>Put the tile selected in <paramref name="input"/> at <paramref name="index"/>.</summary>
-        /// <remarks>Does nothing when no tile is selected.</remarks>
+        /// <remarks>Without a selected tile it clears the output tile, like an eraser.</remarks>
         public void Place(int index, EditorInput input)
-        {
-            if (input.SelectedTile != null)
-                Place(index, input.SelectedTile);
-        }
+            => Place(index, input.SelectedTile);
 
         /// <summary>Exact copy, pixel by pixel (Crop would blend semi-transparent pixels).</summary>
         private static IImage Copy(IImage src)

@@ -102,6 +102,18 @@ namespace tilecon.Core.Editor
             UpdateSelectedTile();
         }
 
+        /// <summary>
+        /// Unselect the tile: placing it in an <see cref="EditorOutput"/> then clears the
+        /// output tile.
+        /// </summary>
+        public void ClearSelection()
+        {
+            SelectedIndex = -1;
+            SelectedTile?.Dispose();
+            SelectedTile = null;
+            SelectionChanged?.Invoke(this, EventArgs.Empty);
+        }
+
         private void UpdateSelectedTile()
         {
             if (SelectedIndex == -1)

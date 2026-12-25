@@ -177,10 +177,21 @@ namespace tilecon.Tileset.Editor.Tests
 
         [TestMethod()]
         [DynamicData(nameof(Backends.Names), typeof(Backends))]
-        public void Output_PlaceWithoutSelectionDoesNothing(string backend)
+        public void Output_PlaceWithoutSelectionClearsTheTile(string backend)
         {
             using var input = new EditorInput(Core.Tileset.VX_Ace_A5, Load(backend, "VX.VX_a5_in.png"));
             using var output = new EditorOutput(Core.Tileset.MV_A5, Backends.Get(backend));
+            int raised = 0;
+            input.SelectionChanged += (_, _) => raised++;
+
+            input.Select(0);
+            output.Place(0, input);
+            Assert.IsNotNull(output.Tiles[0]);
+
+            input.ClearSelection();
+            Assert.AreEqual(2, raised);
+            Assert.AreEqual(-1, input.SelectedIndex);
+            Assert.IsNull(input.SelectedTile);
 
             output.Place(0, input);
             Assert.IsNull(output.Tiles[0]);
