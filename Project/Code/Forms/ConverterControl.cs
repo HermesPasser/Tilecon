@@ -76,8 +76,8 @@ namespace tilecon
         /// <param name="tileset">Input tileset to the converter decide which MV kind should it be converted to</param>
         public void UpdateOutputLabel(ITileset tileset)
         {
-            TilesetConverterVX con = new TilesetConverterVX(tileset, default(SpriteMode), IgnoreAlpha);
-            string name = con.SetOutputTileset().TilesetName();
+            string name = TilesetConverterFactory.Create(tileset, default(SpriteMode), IgnoreAlpha)
+                .OutputTileset.TilesetName();
 
             // TODO: get the substring from the tileset type then is MV instead
             if (name == Core.Tileset.MV_A12.Name)
@@ -114,39 +114,12 @@ namespace tilecon
         /// <param name="tileset">Input tileset type</param>
         public void Convert(SpriteMode mode, ITileset tileset)
         {
-            TilesetConverterBase con;
             UpdateOutputLabel(tileset);
-
-            string name = tileset.TilesetName();
             btnConvert.Text = Vocab.GetText("wait");
             try
             {
-                // TODO: add some reflection here...
-                if (name == Core.Tileset.Alpha.Name)
-                {
-                    con = new TilesetConverterVerticalApha(tileset, mode, IgnoreAlpha);
-                }
-                else if (name == Core.Tileset.R95.Name || name == Core.Tileset.S97.Name || name == Core.Tileset.XP_Tile.Name)
-                {
-                    con = new TilesetConverterVertical(tileset, mode, IgnoreAlpha);
-                }
-                else if (name == Core.Tileset.XP_Auto.Name)
-                {
-                    con = new TilesetConverterAutotileXP(tileset, mode, IgnoreAlpha);
-                }
-                else if (Core.Tileset.IsR2k_2k3((Core.Tileset) tileset))
-                { // the other place IsR2k_2k3 is used, we disconsider animated tiles but not here, i can't remember why
-                    con = new TilesetConverterVerticalRM2K3(tileset, mode, IgnoreAlpha);
-                }
-                else if (name == Core.Tileset.Custom(0).Name)
-                {
-                    con = new TilesetConverterCustom(tileset, mode, IgnoreAlpha);
-                }
-                else
-                {
-                    con = new TilesetConverterVX(tileset, mode, IgnoreAlpha);
-                }
-               
+                TilesetConverterBase con = TilesetConverterFactory.Create(tileset, mode, IgnoreAlpha);
+
                 // This msgbox was inside TilesetConverterBase.IsConvertible. I'm not sure
                 // if my past intent was of only show the error when explicitly call for the 
                 // base method
@@ -189,19 +162,7 @@ namespace tilecon
         /// </summary>
         public void SaveTilesets(string filename)
         {
-            // FIXME: this is not portable, use Path.Join instead
-            if (convertedBitmaps.Length == 1)
-            {
-                if (IsPlayerSprite())
-                    filename = $@"{Path.GetDirectoryName(filename)}\!${Path.GetFileName(filename)}";
-                convertedBitmaps[0].Save(filename);
-            }
-            else // multiple bitmaps
-            {
-                filename = $@"{Path.GetDirectoryName(filename)}\{Path.GetFileNameWithoutExtension(filename)}";
-                for (int i = 0; i < convertedBitmaps.Length; i++)
-                    convertedBitmaps[i].Save($"{filename}_{i + 1}.png");
-            }
+            TilesetExporter.SaveTilesets(convertedBitmaps, filename);
         }
 
         /// <summary>
@@ -225,9 +186,6 @@ namespace tilecon
         /// <param name="e">The event</param>
         protected virtual void OnIgnoreAlphaCheckedChanged(EventArgs e)
             => IgnoreAlphaCheckedChanged?.Invoke(this, e);
-
-        private bool IsPlayerSprite() // If the bitmap is a character (player sprite)
-            => (convertedBitmaps[0].Width == 48 && convertedBitmaps[0].Height == 64) || (convertedBitmaps[0].Width == 144 && convertedBitmaps[0].Height == 192);
 
         private void Enable()
         {

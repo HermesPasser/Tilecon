@@ -54,6 +54,9 @@ namespace tilecon.Core.Converter
             }
         }
 
+        /// <summary>Tileset type the input will be converted to.</summary>
+        public ITileset OutputTileset => outputTileset;
+
         /// <summary>Set  the output tileset and output tileset size based in the input tileset.</summary>
         /// <returns>The output tileset.</returns>
         public ITileset SetOutputTileset()

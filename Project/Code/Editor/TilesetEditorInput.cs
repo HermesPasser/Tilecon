@@ -65,43 +65,9 @@ namespace tilecon.Tileset.Editor
             if (selectedImage == null)
                 return;
 
-            TilesetConverterBase con;
-            con = GetTilesetConverter(mode);
+            TilesetConverterBase con = TilesetConverterFactory.Create(tileset, mode, false);
             selectedImage = con.SetModeInSprite(selectedImage, Core.Tileset.MV_A12.Size); // must not be mv sprite size, add param to set this
             if (preview != null) preview.Image = selectedImage;
-        }
-
-        private TilesetConverterBase GetTilesetConverter(SpriteMode mode)
-        {
-            TilesetConverterBase con;
-            string name = tileset.TilesetName();
-
-            if (name == Core.Tileset.Alpha.Name)
-            {
-                con = new TilesetConverterVerticalApha(tileset, mode, false);
-            }
-            else if (name == Core.Tileset.R95.Name || name == Core.Tileset.S97.Name || name == Core.Tileset.XP_Tile.Name)
-            {
-                con = new TilesetConverterVertical(tileset, mode, false);
-            }
-            else if (name == Core.Tileset.XP_Auto.Name)
-            {
-                con = new TilesetConverterAutotileXP(tileset, mode, false);
-            } 
-            else if (Core.Tileset.IsR2k_2k3((Core.Tileset)tileset) && name != Core.Tileset.R2k_2k3_AnimObj.Name)
-            { // all 2000/2003 tilesets but not an animated object
-                con = new TilesetConverterVerticalRM2K3(tileset, mode, false);
-            }
-            else if (name == Core.Tileset.Custom(0).Name)
-            {
-                con = new TilesetConverterCustom(tileset, mode, false);
-            } 
-            else
-            {
-                con = new TilesetConverterVX(tileset, mode, false);
-            }
-
-            return con;
         }
 
         /// <summary>Implementation of the abstract method SetUpGrid.</summary>
