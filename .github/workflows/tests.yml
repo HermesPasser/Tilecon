@@ -21,7 +21,7 @@ jobs:
         run: dotnet test tilecon.sln -c Release
 
   build-linux:
-    name: Build (Linux)
+    name: Build and test (Linux)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -30,7 +30,11 @@ jobs:
         with:
           dotnet-version: 11.0.x
 
-      # We only build the solution since it will not work on linux
       # EnableWindowsTargeting: allow building the WinForms projects outside Windows
       - name: Build
         run: dotnet build tilecon.sln -c Release -p:EnableWindowsTargeting=true
+
+      # Only the Lib tests: they use the SkiaSharp backend here. The WinForms
+      # (editor) tests need Windows
+      - name: Test the Lib
+        run: dotnet test Lib.Tests/Lib.Tests.csproj -c Release --no-build
