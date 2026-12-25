@@ -2,7 +2,6 @@
 using System.Drawing;
 using System.IO;
 using tilecon.Core.Converter;
-using tilecon.Tileset.Editor;
 using tilecon.Core.Drawing;
 using tilecon.Core.Imaging;
 
@@ -11,8 +10,6 @@ namespace tilecon.Tileset.Tests
     public class TilesetTestBase
     {
         public TilesetConverterBase converter;
-        public TilesetEditorIntput editorInput;
-        public TilesetEditorOutput editorOutput;
 
         private Stream stream;
 

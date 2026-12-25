@@ -1,17 +1,25 @@
 ﻿using System;
-using System.Drawing;
 using System.ComponentModel;
 using System.Windows.Forms;
 using tilecon.Tileset.Editor;
 using tilecon.Core;
+using tilecon.Core.Drawing;
+using tilecon.Core.Editor;
+using tilecon.Core.Imaging;
 
 namespace tilecon
 {
     /// <summary>Tileset RM<x> to RMMV</x>editor control</summary>
+    /// <remarks>
+    /// The editor state lives in the Lib (EditorInput, EditorOutput); this control only
+    /// shows it with a <see cref="TileGrid"/> for each side.
+    /// </remarks>
     public partial class EditorControl : UserControl
     {
-        private TilesetEditorIntput gridIn;
-        private TilesetEditorOutput gridOut;
+        private EditorInput input;
+        private EditorOutput output;
+        private TileGrid inputGrid;
+        private TileGrid outputGrid;
         private ITileset mvTilesetType;
         private string originFilename;
         private byte customSpriteSize;
@@ -36,14 +44,19 @@ namespace tilecon
         public void ClearPreview()
         {
             pictureBoxPreview.Image = null;
-            if (gridIn != null)
-                gridIn.selectedImage = null;
+            input?.ClearSelection();
         }
 
         /// <summary>Saves the edited tileset</summary>
         /// <param name="filename">the file name</param>
         public void Save(string filename)
-            => (gridOut?.TilesToTileset()).Save(filename);
+        {
+            if (output == null)
+                return;
+
+            using IImage img = output.ToTileset();
+            img.Save(filename);
+        }
 
         public void LoadTileset(string originTilesetFilename, ITileset originTileset)
         {
@@ -72,13 +85,19 @@ namespace tilecon
                 mvTilesetType = Core.Tileset.WithCustomSize(mvTilesetType, customSpriteSize);
             }
 
-            Image img = Image.FromFile(originFilename);
             pictureBoxPreview.Image = null;
 
+            // The input keeps its own copy of each tile, so the file is not kept open
+            using IImage img = DrawingBackend.Instance.Load(originFilename);
             try
             {
-                gridIn = new TilesetEditorIntput(mvTilesetType, inputPanel, img, pictureBoxPreview);
+                SetInput(new EditorInput(mvTilesetType, img));
                 SetOutputGrid();
+            }
+            catch (SizeException ex)
+            {
+                // SizeException messages are Vocab keys
+                MessageBox.Show(Vocab.GetText(ex.Message));
             }
             catch (ConvertException ex)
             {
@@ -86,10 +105,29 @@ namespace tilecon
             }
         }
 
+        private void SetInput(EditorInput newInput)
+        {
+            // The grid shows the images of the input: dispose it first
+            pictureBoxPreview.Image = null;
+            inputGrid?.Dispose();
+            input?.Dispose();
+
+            input = newInput;
+            inputGrid = new TileGrid(inputPanel, input.Tiles.Count, input.TileSize, input.TilePosition);
+            for (int i = 0; i < input.Tiles.Count; i++)
+                inputGrid.SetImage(i, input.Tiles[i]);
+
+            inputGrid.TileClicked += (sender, index) => input.Select(index);
+            input.SelectionChanged += (sender, e) => pictureBoxPreview.Image = input.SelectedTile?.ToBitmap();
+        }
+
         /// <summary>Update the input tileset image.</summary>
         /// <param name="mode"></param>
         public void UpdateImage(SpriteMode mode)
-            => gridIn?.UpdateSelectedImage(mode);
+        {
+            if (input != null)
+                input.Mode = mode;
+        }
 
         /// <summary>Set up the output grid with the selected mv tileset type.</summary>
         public void SetOutputGrid()
@@ -105,7 +143,20 @@ namespace tilecon
                 case 4:
                 default: tileset = Core.Tileset.MV_BE; break;
             }
-            gridOut = new TilesetEditorOutput(tileset, outputPanel, gridIn);
+
+            // The grid shows the images of the output: dispose it first
+            outputGrid?.Dispose();
+            output?.Dispose();
+
+            output = new EditorOutput(tileset, DrawingBackend.Instance);
+            outputGrid = new TileGrid(outputPanel, output.Tiles.Count, output.TileSize, output.TilePosition);
+
+            outputGrid.TileClicked += (sender, index) =>
+            {
+                if (input != null)
+                    output.Place(index, input);
+            };
+            output.TileChanged += (sender, index) => outputGrid.SetImage(index, output.Tiles[index]);
         }
 
         internal void ChangeLang()
