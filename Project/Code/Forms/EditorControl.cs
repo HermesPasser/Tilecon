@@ -53,6 +53,7 @@ namespace tilecon
         }
 
         /// <summary>Stores the value to set Maker.Custom.SPRITE_SIZE when generete the grid.</summary>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public byte CustomSpriteSize
         {
             set => customSpriteSize = value;
@@ -61,14 +62,14 @@ namespace tilecon
 
         public void LoadGrid()
         {
-            if (mvTilesetType.TilesetName() == Core.Tileset.Custom(0).Name)
+            if (Core.Tileset.IsCustom(mvTilesetType))
             {
                 if (customSpriteSize == 0)
                 {
                     MessageBox.Show(Vocab.GetText("sizeIsZeroErrorMsg"));
                     return;
                 }
-                mvTilesetType = Core.Tileset.Custom(customSpriteSize);
+                mvTilesetType = Core.Tileset.WithCustomSize(mvTilesetType, customSpriteSize);
             }
 
             Image img = Image.FromFile(originFilename);
@@ -116,6 +117,7 @@ namespace tilecon
         }
 
         /// <summary>Defines the value of the CheckBox that shows the output tileset type (0: A1-2, 1: A3, 2: A4, 3: A5, 4: B-C).</summary>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public int OutputComboBoxCurrentIndex
         {
             set => cbOutput.SelectedIndex =  (value < cbOutput.Items.Count) 

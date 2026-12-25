@@ -27,7 +27,7 @@
             if (inputTileset is Tileset t && Tileset.IsR2k_2k3(t))
                 return new TilesetConverterVerticalRM2K3(inputTileset, mode, ignoreAlpha);
 
-            if (name == Tileset.Custom(0).Name)
+            if (Tileset.IsCustom(inputTileset))
                 return new TilesetConverterCustom(inputTileset, mode, ignoreAlpha);
 
             return new TilesetConverterVX(inputTileset, mode, ignoreAlpha);

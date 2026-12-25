@@ -890,31 +890,6 @@ namespace tilecon
         }
 
         #endregion
-        private void BindDataSourceToCbMakerComboBox()
-        {
-            var cbMakerItens = new System.Collections.Generic.List<ITileset>(new ITileset[] {
-                Core.Tileset.R95,
-                Core.Tileset.S97,
-                Core.Tileset.Alpha,
-                Core.Tileset.R2k_2k3_Auto,
-                Core.Tileset.R2k_2k3_AnimObj,
-                Core.Tileset.R2k_2k3_AB,
-                Core.Tileset.R2k_2k3_A,
-                Core.Tileset.R2k_2k3_B,
-                Core.Tileset.XP_Auto,
-                Core.Tileset.XP_Tile,
-                Core.Tileset.VX_Ace_A12,
-                Core.Tileset.VX_Ace_A3,
-                Core.Tileset.VX_Ace_A4,
-                Core.Tileset.VX_Ace_A5,
-                Core.Tileset.VX_Ace_BE,
-                Core.Tileset.Custom(0)
-            });
-            this.cbMaker.BindingContext = new System.Windows.Forms.BindingContext();
-            this.cbMaker.DataSource = cbMakerItens;
-            this.cbMaker.SelectedIndex = 9;
-        }
-
         private System.Windows.Forms.OpenFileDialog openFileDialog1;
         private System.Windows.Forms.Button btnOpen;
         private System.Windows.Forms.Button btnSaveEachSprite;

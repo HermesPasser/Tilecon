@@ -50,6 +50,7 @@ namespace tilecon
         /// <summary>
         /// Value from the check box IgnoreAlpha 
         /// </summary>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public bool IgnoreAlpha
         {
             get => checkBoxIgnoreAlpha.Checked;
@@ -76,35 +77,8 @@ namespace tilecon
         /// <param name="tileset">Input tileset to the converter decide which MV kind should it be converted to</param>
         public void UpdateOutputLabel(ITileset tileset)
         {
-            string name = TilesetConverterFactory.Create(tileset, default(SpriteMode), IgnoreAlpha)
-                .OutputTileset.TilesetName();
-
-            // TODO: get the substring from the tileset type then is MV instead
-            if (name == Core.Tileset.MV_A12.Name)
-            {
-                labelMVTilesetName.Text = "A1-2";
-            }
-            else if (name == Core.Tileset.MV_A3.Name)
-            {
-                labelMVTilesetName.Text = "A3";
-            }
-            else if (name == Core.Tileset.MV_A4.Name)
-            {
-                labelMVTilesetName.Text = "A4";
-            }
-            else if (name == Core.Tileset.MV_A5.Name)
-            {
-                labelMVTilesetName.Text = "A5";
-            }
-            else if (name == Core.Tileset.MV_BE.Name || name == Core.Tileset.Custom(0).Name)
-            {
-                labelMVTilesetName.Text = "B-E";
-            }
-            else
-            {
-                // which situation we set to 'character'?
-                labelMVTilesetName.Text = "Character";
-            }
+            labelMVTilesetName.Text = TilesetConverterFactory.Create(tileset, default(SpriteMode), IgnoreAlpha)
+                .OutputTileset.ShortName();
         }
 
         /// <summary>
