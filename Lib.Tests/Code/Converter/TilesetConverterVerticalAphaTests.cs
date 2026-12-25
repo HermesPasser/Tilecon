@@ -16,10 +16,11 @@ namespace tilecon.Tileset.Converter.Tests
         }
 
         [TestMethod()]
-        public void Convert_AlphaToMVTest()
+        [DynamicData(nameof(Backends.Names), typeof(Backends))]
+        public void Convert_AlphaToMVTest(string backend)
         {
-            IImage converted = converter.ConvertToMV(ImageFromResourceStream("Lib.Tests.Images.Alpha.Alpha_in.png"))[0];
-            IImage AlphaOut = ImageFromResourceStream("Lib.Tests.Images.Alpha.Converter.Alpha_out_success.png");
+            IImage converted = converter.ConvertToMV(ImageFromResourceStream(backend, "Lib.Tests.Images.Alpha.Alpha_in.png"))[0];
+            IImage AlphaOut = ImageFromResourceStream(backend, "Lib.Tests.Images.Alpha.Converter.Alpha_out_success.png");
             Assert.IsTrue(ImageEditor.IsEqual(converted, AlphaOut));
         }
     }

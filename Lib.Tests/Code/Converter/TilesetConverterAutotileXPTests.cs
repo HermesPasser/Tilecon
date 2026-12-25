@@ -16,18 +16,20 @@ namespace tilecon.Tileset.Converter.Tests
         }
 
         [TestMethod()]
-        public void Convert_XPAutotileToMVTest()
+        [DynamicData(nameof(Backends.Names), typeof(Backends))]
+        public void Convert_XPAutotileToMVTest(string backend)
         {
-            IImage converted = converter.ConvertToMV(ImageFromResourceStream("Lib.Tests.Images.XP.XPAuto_in.png"))[0];
-            IImage XPOut = ImageFromResourceStream("Lib.Tests.Images.XP.Converter.XPAuto_out_success.png");
+            IImage converted = converter.ConvertToMV(ImageFromResourceStream(backend, "Lib.Tests.Images.XP.XPAuto_in.png"))[0];
+            IImage XPOut = ImageFromResourceStream(backend, "Lib.Tests.Images.XP.Converter.XPAuto_out_success.png");
             Assert.IsTrue(ImageEditor.IsEqual(converted, XPOut));
         }
 
         [TestMethod()]
-        public void Convert_XPAnimatedToMVTest()
+        [DynamicData(nameof(Backends.Names), typeof(Backends))]
+        public void Convert_XPAnimatedToMVTest(string backend)
         {
-            IImage converted = converter.ConvertToMV(ImageFromResourceStream("Lib.Tests.Images.XP.XPAutoAnim_in.png"))[0];
-            IImage XPOut = ImageFromResourceStream("Lib.Tests.Images.XP.Converter.XPAutoAnim_out_success.png");
+            IImage converted = converter.ConvertToMV(ImageFromResourceStream(backend, "Lib.Tests.Images.XP.XPAutoAnim_in.png"))[0];
+            IImage XPOut = ImageFromResourceStream(backend, "Lib.Tests.Images.XP.Converter.XPAutoAnim_out_success.png");
             Assert.IsTrue(ImageEditor.IsEqual(converted, XPOut));
         }
     }

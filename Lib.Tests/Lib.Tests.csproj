@@ -1,8 +1,8 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <!-- Lib.Drawing uses System.Drawing.Common, which only runs on Windows -->
-    <TargetFramework>net11.0-windows</TargetFramework>
+    <!-- Runs everywhere with Lib.Skia; on Windows the image tests also run with Lib.Drawing -->
+    <TargetFramework>net11.0</TargetFramework>
     <RootNamespace>Lib.Tests</RootNamespace>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Lib\Lib.csproj" />
+    <ProjectReference Include="..\Lib.Skia\Lib.Skia.csproj" />
     <ProjectReference Include="..\Lib.Drawing\Lib.Drawing.csproj" />
   </ItemGroup>
 
